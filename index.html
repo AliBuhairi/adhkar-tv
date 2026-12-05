@@ -560,7 +560,15 @@ function entry(id){for(var i=0;i<ADHANS.length;i++)if(ADHANS[i].id===id)return A
 function fileOf(e,fajr){return fajr&&e.fajr?e.fajr:e.file}
 function voiceOf(k){return (S.voice&&S.voice[k])||(k==='fajr'?S.fajrId:S.adhanId)}
 var AV={};
-function probe(p){if(!p||AV.hasOwnProperty(p))return;AV[p]=null;var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){AV[p]=true;onProbe()};a.onerror=function(){AV[p]=false;onProbe()};a.src=p}
+function probe(p){if(!p||AV.hasOwnProperty(p))return;AV[p]=null;
+  function media(){var a=new Audio();a.preload='metadata';a.onloadedmetadata=function(){AV[p]=true;onProbe()};a.onerror=function(){AV[p]=false;onProbe()};a.src=p}
+  try{fetch(p,{method:'HEAD',cache:'no-store'}).then(function(r){
+    var ct=(r.headers.get('content-type')||'').toLowerCase();
+    if(!r.ok){AV[p]=false;onProbe()}
+    else if(ct.indexOf('audio')===0){AV[p]=true;onProbe()}
+    else media();
+  }).catch(function(){media()})}catch(e){media()}
+}
 function probeAll(){ADHANS.forEach(function(e){probe(e.file);probe(e.fajr)})}
 function onProbe(){if((screen==='voices'||screen==='settings')&&!OV)soft()}
 function loadPi(){
