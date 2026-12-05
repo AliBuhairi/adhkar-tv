@@ -902,7 +902,7 @@ SCR.read=function(){
    '<div class="dcard">'+(x.tag?'<div class="dtag">'+x.tag+'</div>':'')+'<div class="dtxt'+lg+'">'+txt.replace(/\n/g,'<br>')+'</div>'+
    (x.f?'<div class="dfd">'+esc(x.f)+'</div>':'')+(x.s?'<div class="dsr">'+esc(x.s)+'</div>':'')+
    '<div class="rep">التكرار: <b>'+A.count+'</b> / '+n+'</div></div>'+
-   '<div class="dnav"><button class="f" data-fid="prev" data-act="prev">السابق</button><button class="f big" data-fid="cnt" data-first="1" data-act="count">OK للعدّ</button><button class="f" data-fid="next" data-act="next">التالي</button>(ADH_AUDIO[A.kind]?'<button class="f" data-fid="adhp" data-act="adhplay">'+(ADH_KIND===A.kind?'■ إيقاف الاستماع':'▶ استماع')+'</button>':'')+<button class="f" data-fid="back" data-act="go:'+bk+'">خروج</button></div>';
+   '<div class="dnav"><button class="f" data-fid="prev" data-act="prev">السابق</button><button class="f big" data-fid="cnt" data-first="1" data-act="count">OK للعدّ</button><button class="f" data-fid="next" data-act="next">التالي</button>'+(ADH_AUDIO[A.kind]?'<button class="f" data-fid="adhp" data-act="adhplay">'+(ADH_KIND===A.kind?'■ إيقاف الاستماع':'▶ استماع')+'</button>':'')+'<button class="f" data-fid="back" data-act="go:'+bk+'">خروج</button></div>';
 };
 function toNext(){
   if(A.timer){clearTimeout(A.timer);A.timer=null}
