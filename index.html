@@ -337,6 +337,7 @@ var OCC=[
 var REC=[
  {id:'alafasy',n:'مشاري العفاسي',e:'Alafasy_128kbps',c:'ar.alafasy'},
  {id:'husary',n:'محمود خليل الحصري',e:'Husary_128kbps',c:'ar.husary'},
+ {id:'husary-m',n:'محمود خليل الحصري (المعلّم – يردّد الأطفال خلفه)',e:'Husary_Muallim_128kbps',c:''},
  {id:'basit',n:'عبد الباسط عبد الصمد (مرتّل)',e:'Abdul_Basit_Murattal_192kbps',c:'ar.abdulbasitmurattal'},
  {id:'minshawi',n:'محمد صدّيق المنشاوي (مرتّل)',e:'Minshawy_Murattal_128kbps',c:'ar.minshawi'},
  {id:'sudais',n:'عبد الرحمن السديس',e:'Abdurrahmaan_As-Sudais_192kbps',c:'ar.abdurrahmaansudais'},
@@ -661,7 +662,9 @@ var QA={on:false,au:null,id:0,err:'',pre:null};
 function recOf(){for(var i=0;i<REC.length;i++)if(REC[i].id===Q.rec)return REC[i];return REC[0]}
 function ayahSrcs(r,s,a){
   var g=OFF[s-1]+a;
-  return ['https://everyayah.com/data/'+r.e+'/'+p3(s)+p3(a)+'.mp3','https://cdn.islamic.network/quran/audio/128/'+r.c+'/'+g+'.mp3'];
+  var u=['https://everyayah.com/data/'+r.e+'/'+p3(s)+p3(a)+'.mp3'];
+  if(r.c)u.push('https://cdn.islamic.network/quran/audio/128/'+r.c+'/'+g+'.mp3');
+  return u;
 }
 function qStop(){var was=QA.on;QA.id++;QA.on=false;if(QA.au){try{QA.au.pause()}catch(e){}QA.au=null}if(was&&screen==='reader')updReader()}
 function playOne(my,srcs,done){
