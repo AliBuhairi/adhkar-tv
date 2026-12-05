@@ -456,7 +456,6 @@ var BUILTIN=[
  {id:'aqsa',name:'المسجد الأقصى',file:'audio/aqsa.mp3'},
  {id:'suhaib',name:'صهيب هاني – فلسطين',file:'audio/suhaib.mp3'},
  {id:'hamdan',name:'حمدان المالكي',file:'audio/hamdan.mp3'},
- {id:'arkani',name:'إبراهيم الأركاني',file:'audio/arkani.mp3'},
  {id:'hamathani',name:'ماجد الهمذاني',file:'audio/hamathani.mp3'},
  {id:'zahrani',name:'منصور الزهراني',file:'audio/zahrani.mp3'},
  {id:'deghreri',name:'حمد الدغريري',file:'audio/deghreri.mp3'},
@@ -878,7 +877,17 @@ SCR.hisn=function(){
   return '<div class="top"><div><h2 class="pt">حصن المسلم</h2><div class="sub">'+window.HISN.length+' بابًا — اختر الباب</div></div><button class="f" data-fid="hb" data-act="go:athkar">رجوع</button></div><div class="cats three">'+
    window.HISN.map(function(c,i){return '<button class="f cat sm" data-fid="h:'+c.id+'"'+(i===0?' data-first="1"':'')+' data-act="athk:h:'+c.id+'"><div class="cn">'+esc(c.name)+'</div></button>'}).join('')+'</div>';
 };
-function openAdhkar(kind,auto){stopSound();qStop();A={kind:kind,idx:0,count:0,timer:null};screen='read';if(auto&&!OV)chime(3);focusHint='cnt';render()}
+var ADH_AUDIO={morning:'audio/adhkar/morning.mp3',evening:'audio/adhkar/evening.mp3',after:'audio/adhkar/after.mp3',sleep:'audio/adhkar/sleep.mp3'};
+var ADH_PL=null,ADH_KIND=null;
+function adhStop(){if(ADH_PL){try{ADH_PL.pause()}catch(e){}ADH_PL=null}ADH_KIND=null}
+function adhPlay(kind){var src=ADH_AUDIO[kind];if(!src)return;
+  if(ADH_PL&&ADH_KIND===kind){adhStop();if(screen==='read')render();return}
+  adhStop();var au=new Audio(src);au.volume=S.vol/100;ADH_PL=au;ADH_KIND=kind;
+  au.onerror=function(){adhStop();toast('تعذّر تشغيل الصوت');if(screen==='read')render()};
+  au.onended=function(){adhStop();if(screen==='read')render()};
+  var pr=au.play();if(pr&&pr.catch)pr.catch(function(){adhStop();toast('تعذّر تشغيل الصوت');if(screen==='read')render()});
+  if(screen==='read')render()}
+function openAdhkar(kind,auto){stopSound();qStop();adhStop();A={kind:kind,idx:0,count:0,timer:null};screen='read';if(auto&&!OV)chime(3);focusHint='cnt';render()}
 function markAthkar(kind){
   var r=rec(dayKey(Date.now()));
   if(kind==='morning')r.am=1;else if(kind==='evening')r.pm=1;else if(kind==='after')r.ap=1;else if(kind==='sleep')r.sl=1;
@@ -892,7 +901,7 @@ SCR.read=function(){
    '<div class="dcard">'+(x.tag?'<div class="dtag">'+x.tag+'</div>':'')+'<div class="dtxt'+lg+'">'+txt.replace(/\n/g,'<br>')+'</div>'+
    (x.f?'<div class="dfd">'+esc(x.f)+'</div>':'')+(x.s?'<div class="dsr">'+esc(x.s)+'</div>':'')+
    '<div class="rep">التكرار: <b>'+A.count+'</b> / '+n+'</div></div>'+
-   '<div class="dnav"><button class="f" data-fid="prev" data-act="prev">السابق</button><button class="f big" data-fid="cnt" data-first="1" data-act="count">OK للعدّ</button><button class="f" data-fid="next" data-act="next">التالي</button><button class="f" data-fid="back" data-act="go:'+bk+'">خروج</button></div>';
+   '<div class="dnav"><button class="f" data-fid="prev" data-act="prev">السابق</button><button class="f big" data-fid="cnt" data-first="1" data-act="count">OK للعدّ</button><button class="f" data-fid="next" data-act="next">التالي</button>'+(ADH_AUDIO[A.kind]?'<button class="f" data-fid="adhp" data-act="adhplay">'+(ADH_KIND===A.kind?'■ إيقاف الاستماع':'▶ استماع')+'</button>':'')+'<button class="f" data-fid="back" data-act="go:'+bk+'">خروج</button></div>';
 };
 function toNext(){
   if(A.timer){clearTimeout(A.timer);A.timer=null}
@@ -1100,6 +1109,7 @@ function render(){
 function soft(){if(!OV)render()}
 function go(s){
   if(screen==='reader'&&s!=='reader')qStop();
+  if(screen==='read'&&s!=='read')adhStop();
   if(PV)stopSound();
   screen=s;
   if(s==='voices'||s==='settings'){AV={};loadPi();probeAll()}
@@ -1123,6 +1133,7 @@ function act(a,d){
     case 'go':go(p[1]);break;
     case 'mark':r=rec(dayKey(Date.now()));if(r.p[p[1]])delete r.p[p[1]];else r.p[p[1]]=1;saveH();render();break;
     case 'openq':openReader(Q.last.s,Q.last.i);break;
+     case 'adhplay':adhPlay(A.kind);break;
     case 'openbm':if(Q.bm)openReader(Q.bm.s,Q.bm.i);break;
     case 'open':openReader(+p[1],0);break;
     case 'rec':var ix=0;for(var j=0;j<REC.length;j++)if(REC[j].id===Q.rec)ix=j;var st_=d||+p[1]||1;Q.rec=REC[(ix+st_+REC.length)%REC.length].id;saveQ();if(screen==='reader'&&QA.on){qStop();qPlay()}else render();break;
